@@ -26,7 +26,7 @@ FetchContent_MakeAvailable(calchart-viewer)
 
 ## Requirements
 
-- Node.js and npm must be installed
+- Node.js 20.19 or newer and npm 10 or newer must be installed
 - CMake will automatically:
   - Run `npm install` to fetch dependencies
   - Run `npm run build` to build the viewer assets

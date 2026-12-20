@@ -18,6 +18,7 @@ module.exports = function (grunt) {
         },
         webpack: {
             build: {
+                mode: "production",
                 entry: {
                     application: "./js/application.js",
                     pdf: "./js/pdf.js",

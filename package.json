@@ -4,8 +4,8 @@
   "version": "0.0.2",
   "private": true,
   "engines": {
-    "node": "0.10.x",
-    "npm": "1.2.x"
+    "node": ">=20.19.0",
+    "npm": ">=10"
   },
   "scripts": {
     "build": "grunt build",

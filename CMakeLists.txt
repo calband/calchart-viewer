@@ -5,7 +5,11 @@ project(calchart-viewer NONE)
 # while maintaining its Node.js/npm/grunt workflow.
 
 find_program(NODE_EXECUTABLE NAMES node nodejs)
-find_program(NPM_EXECUTABLE NAMES npm)
+if(WIN32)
+    find_program(NPM_EXECUTABLE NAMES npm.cmd)
+else()
+    find_program(NPM_EXECUTABLE NAMES npm)
+endif()
 
 if(NOT NODE_EXECUTABLE OR NOT NPM_EXECUTABLE)
     message(WARNING "Node.js or npm not found. CalChart Viewer will not be built.")
@@ -20,6 +24,13 @@ set(VIEWER_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(VIEWER_BUILD_DIR ${CMAKE_CURRENT_SOURCE_DIR}/build)
 set(VIEWER_NODE_MODULES ${CMAKE_CURRENT_SOURCE_DIR}/node_modules)
 set(VIEWER_PACKAGE_JSON ${CMAKE_CURRENT_SOURCE_DIR}/package.json)
+set(VIEWER_PACKAGE_LOCK ${CMAKE_CURRENT_SOURCE_DIR}/package-lock.json)
+
+if(WIN32)
+    set(NPM_COMMAND cmd /c "${NPM_EXECUTABLE}")
+else()
+    set(NPM_COMMAND "${NPM_EXECUTABLE}")
+endif()
 
 # Output files we're building
 set(VIEWER_JS ${VIEWER_BUILD_DIR}/js/application.js)
@@ -28,11 +39,11 @@ set(VIEWER_CSS ${VIEWER_BUILD_DIR}/css/app.css)
 # Step 1: Install npm dependencies
 add_custom_command(
     OUTPUT ${VIEWER_NODE_MODULES}/.npm-install-stamp
-    COMMAND ${NPM_EXECUTABLE} install
+    COMMAND ${NPM_COMMAND} install
     COMMAND ${CMAKE_COMMAND} -E make_directory ${VIEWER_NODE_MODULES}
     COMMAND ${CMAKE_COMMAND} -E touch ${VIEWER_NODE_MODULES}/.npm-install-stamp
     WORKING_DIRECTORY ${VIEWER_SOURCE_DIR}
-    DEPENDS ${VIEWER_PACKAGE_JSON}
+    DEPENDS ${VIEWER_PACKAGE_JSON} ${VIEWER_PACKAGE_LOCK}
     COMMENT "CalChart Viewer: Installing npm dependencies..."
     VERBATIM
 )
@@ -49,7 +60,7 @@ add_custom_command(
     OUTPUT ${VIEWER_JS} ${VIEWER_CSS}
     COMMAND ${CMAKE_COMMAND} -E make_directory ${VIEWER_BUILD_DIR}/js
     COMMAND ${CMAKE_COMMAND} -E make_directory ${VIEWER_BUILD_DIR}/css
-    COMMAND ${NPM_EXECUTABLE} run build -- --verbose
+    COMMAND ${NPM_COMMAND} run build -- --verbose
     WORKING_DIRECTORY ${VIEWER_SOURCE_DIR}
     DEPENDS calchart_viewer_npm_install ${VIEWER_NODE_MODULES}/.npm-install-stamp
     COMMENT "CalChart Viewer: Building assets (JavaScript and CSS)..."
